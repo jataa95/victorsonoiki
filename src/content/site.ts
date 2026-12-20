@@ -163,6 +163,28 @@ export const papers: Work[] = [
 
 export const allWorks = [...works, ...papers];
 
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV"];
+export const roman = (n: number) => ROMAN[n - 1] ?? String(n);
+
+/** Where a work sits in the book: its plate number, its section and its neighbours. */
+export function locate(slug: string) {
+  const i = allWorks.findIndex((w) => w.slug === slug);
+  if (i < 0) return null;
+  const work = allWorks[i];
+  const onPaper = i >= works.length;
+  return {
+    work,
+    plate: roman(i + 1),
+    onPaper,
+    section: onPaper ? "Works on Paper" : "Plates",
+    prev: allWorks[(i - 1 + allWorks.length) % allWorks.length],
+    next: allWorks[(i + 1) % allWorks.length],
+    total: allWorks.length,
+  };
+}
+
+export const plateOf = (slug: string) => roman(allWorks.findIndex((w) => w.slug === slug) + 1);
+
 export const process = [
   {
     n: "01",

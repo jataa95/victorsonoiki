@@ -1,17 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Inter_Tight } from "next/font/google";
+import { Bodoni_Moda, Instrument_Sans, Fragment_Mono } from "next/font/google";
 import { site, works } from "@/content/site";
-import { Preloader } from "@/components/Preloader";
+import { Header } from "@/components/Header";
+import { Colophon } from "@/components/Colophon";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { Cursor } from "@/components/Cursor";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 
-const serif = Cormorant_Garamond({ variable: "--font-serif", subsets: ["latin"], weight: ["300", "400", "500"], style: ["normal", "italic"], display: "swap" });
-const sans = Inter_Tight({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
+const display = Bodoni_Moda({ variable: "--font-display", subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"], display: "swap" });
+const sans = Instrument_Sans({ variable: "--font-sans", subsets: ["latin"], axes: ["wdth"], display: "swap" });
+const mono = Fragment_Mono({ variable: "--font-mono", subsets: ["latin"], weight: "400", display: "swap" });
 
-const title = "Victor Sonoiki — Portraits in pen & oil";
+const title = "Victor Sonoiki — Portraits in Pen & Oil";
 const description =
-  "The studio of Victor Sonoiki, figurative painter working in pen and oil. Major canvases from the Regal Sanctuary series, small works on paper, process, and private commissions.";
+  "The monograph of Victor Sonoiki, figurative painter working in pen and oil: the large canvases of the Regal Sanctuary series, small works on paper, the making of a portrait, and private commissions.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -19,12 +22,11 @@ export const metadata: Metadata = {
   description,
   keywords: ["Victor Sonoiki", "pen and oil", "portrait painter", "figurative painting", "Regal Sanctuary", "contemporary African art", "art commission"],
   authors: [{ name: site.name }],
-  openGraph: { title, description, url: site.url, siteName: site.name, type: "website", images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "A Glance at Dawn by Victor Sonoiki" }] },
+  openGraph: { title, description, url: site.url, siteName: site.name, type: "website", images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Victor Sonoiki — Pen & Oil" }] },
   twitter: { card: "summary_large_image", title, description, images: ["/og.jpg"] },
-  alternates: { canonical: "/" },
 };
 
-export const viewport: Viewport = { themeColor: "#0d0b09" };
+export const viewport: Viewport = { themeColor: "#ebe4d6" };
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -33,25 +35,32 @@ const jsonLd = {
   url: site.url,
   jobTitle: "Painter",
   sameAs: [site.instagram.href],
-  subjectOf: works.map((w) => ({ "@type": "VisualArtwork", name: w.title, dateCreated: w.year, artMedium: w.medium, ...(w.size ? { size: w.size } : {}) })),
+  subjectOf: works.map((w) => ({
+    "@type": "VisualArtwork",
+    name: w.title,
+    url: `${site.url}/works/${w.slug}`,
+    dateCreated: w.year,
+    artMedium: w.medium,
+    ...(w.size ? { size: w.size } : {}),
+  })),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{if(!sessionStorage.getItem("vs-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("preloading")}catch(e){}`,
-          }}
-        />
-      </head>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <body>
-        <Preloader />
+        <a className="skip" href="#content">
+          Skip to content
+        </a>
         <SmoothScroll />
-        <div className="grain" aria-hidden="true" />
+        <Header />
+        <div id="content">{children}</div>
+        <Colophon />
+        <Cursor />
+        <div className="paper" aria-hidden="true">
+          <i />
+        </div>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        {children}
       </body>
     </html>
   );
